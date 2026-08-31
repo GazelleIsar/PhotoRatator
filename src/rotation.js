@@ -9,7 +9,7 @@
     return clamp(numeric, -360, 360);
   }
 
-  function projectedCorners(width, height, xyDegrees, xzDegrees, yzDegrees, perspective = 2.4) {
+  function projectedCorners(width, height, xyDegrees, xzDegrees, yzDegrees, perspective = 2.4, flipX = false, flipY = false) {
     const rz = (xyDegrees * Math.PI) / 180;
     const ry = (xzDegrees * Math.PI) / 180;
     const rx = (yzDegrees * Math.PI) / 180;
@@ -20,11 +20,13 @@
     const cosX = Math.cos(rx);
     const sinX = Math.sin(rx);
     const distance = Math.max(width, height) * perspective;
+    const fx = flipX ? -1 : 1;
+    const fy = flipY ? -1 : 1;
     const source = [
-      [-width / 2, -height / 2, 0, 0],
-      [width / 2, -height / 2, 1, 0],
-      [-width / 2, height / 2, 0, 1],
-      [width / 2, height / 2, 1, 1],
+      [(-width / 2) * fx, (-height / 2) * fy, 0, 0],
+      [(width / 2) * fx, (-height / 2) * fy, 1, 0],
+      [(-width / 2) * fx, (height / 2) * fy, 0, 1],
+      [(width / 2) * fx, (height / 2) * fy, 1, 1],
     ];
 
     return source.map(([x, y, u, v]) => {

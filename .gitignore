@@ -1,3 +1,13 @@
 node_modules/
 dist/
+models/
 *.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor directories
+.vscode/
+.idea/
