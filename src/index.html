@@ -21,22 +21,50 @@
       <main class="workspace">
         <aside class="control-panel">
           <section class="step-section">
-            <div class="step-heading"><span>01</span><h2>拖入檔案 <small>PNG</small></h2></div>
+            <div class="step-heading"><span>01</span><h2>拖入檔案 <small>PNG / JPG / WEBP</small></h2></div>
             <label id="dropZone" class="drop-zone" tabindex="0">
-              <input id="fileInput" type="file" accept="image/png,.png" />
+              <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" />
               <span class="upload-icon" aria-hidden="true">↗</span>
-              <strong>將 PNG 拖到這裡</strong>
-              <small>或點擊選擇檔案</small>
+              <strong>將圖片拖到這裡</strong>
+              <small>支援 PNG / JPG / WEBP，可一鍵 AI 去背</small>
             </label>
             <div id="fileInfo" class="file-info" hidden>
-              <span class="file-badge">PNG</span>
+              <span id="fileBadge" class="file-badge">PNG</span>
               <div><strong id="fileName"></strong><small id="fileMeta"></small></div>
               <button id="replaceButton" type="button" aria-label="更換圖片">更換</button>
+            </div>
+            <div id="bgRemovalControls" class="bg-removal-controls" hidden>
+              <button id="removeBgButton" class="action-button" type="button">
+                <span class="btn-icon">🪄</span>
+                <span id="removeBgLabel">AI 一鍵去背 (RMBG-1.4)</span>
+              </button>
+              <button id="restoreBgButton" class="secondary-button" type="button" hidden>
+                <span>↩ 復原原圖</span>
+              </button>
+              <div id="bgRemovalProgress" class="progress-bar-container" hidden>
+                <div class="progress-bar-track">
+                  <div id="bgProgressBar" class="progress-bar-fill" style="width: 0%"></div>
+                </div>
+                <small id="bgProgressText">準備中…</small>
+              </div>
+            </div>
+          </section>
+
+          <section class="step-section tools-section">
+            <div class="step-heading"><span>02</span><h2>常用翻轉 <small>鏡像調整</small></h2></div>
+            <p>水平或垂直反轉圖片畫面。</p>
+            <div class="flip-tools-row">
+              <button id="flipXButton" class="tool-button" type="button" disabled>
+                <span>⇄ 水平翻轉</span>
+              </button>
+              <button id="flipYButton" class="tool-button" type="button" disabled>
+                <span>⇅ 垂直翻轉</span>
+              </button>
             </div>
           </section>
 
           <section class="step-section angle-section">
-            <div class="step-heading"><span>02</span><h2>照片旋轉 <small>XY 平面</small></h2></div>
+            <div class="step-heading"><span>03</span><h2>照片旋轉 <small>XY 平面</small></h2></div>
             <p>像轉動相片一樣，沿平面旋轉。</p>
             <div class="slider-row">
               <input id="xySlider" type="range" min="-180" max="180" value="0" step="1" disabled />
@@ -46,7 +74,7 @@
           </section>
 
           <section class="step-section angle-section">
-            <div class="step-heading"><span>03</span><h2>左右翻動 <small>XZ 平面</small></h2></div>
+            <div class="step-heading"><span>04</span><h2>左右翻動 <small>XZ 平面</small></h2></div>
             <p>讓照片朝左或朝右翻動。</p>
             <div class="slider-row">
               <input id="xzSlider" type="range" min="-180" max="180" value="0" step="1" disabled />
@@ -56,7 +84,7 @@
           </section>
 
           <section class="step-section angle-section">
-            <div class="step-heading"><span>04</span><h2>上下翻動 <small>YZ 平面</small></h2></div>
+            <div class="step-heading"><span>05</span><h2>上下翻動 <small>YZ 平面</small></h2></div>
             <p>讓照片朝上或朝下翻動。</p>
             <div class="slider-row">
               <input id="yzSlider" type="range" min="-180" max="180" value="0" step="1" disabled />
@@ -66,7 +94,13 @@
           </section>
 
           <section class="step-section export-section">
-            <div class="step-heading"><span>06</span><h2>匯出</h2></div>
+            <div class="step-heading"><span>07</span><h2>匯出</h2></div>
+            <div class="export-options">
+              <label class="checkbox-option">
+                <input id="trimCheckbox" type="checkbox" checked />
+                <span>自動裁切透明留白 (Trim Margins)</span>
+              </label>
+            </div>
             <button id="exportButton" class="export-button" type="button" disabled>
               <span>匯出透明 PNG</span><span aria-hidden="true">↓</span>
             </button>
@@ -80,6 +114,28 @@
             <div id="angleReadout" class="angle-readout">照片&nbsp; 0° &nbsp;·&nbsp; 左右&nbsp; 0° &nbsp;·&nbsp; 上下&nbsp; 0°</div>
           </div>
           <div id="previewStage" class="preview-stage">
+            <div id="brushToolbar" class="brush-toolbar" hidden>
+              <div class="brush-modes" role="radiogroup" aria-label="筆刷模式">
+                <button type="button" id="brushModeRestore" class="brush-mode-btn active" data-brush-mode="restore" title="還原被去背誤刪的區域">
+                  <span>🖌 還原</span>
+                </button>
+                <button type="button" id="brushModeErase" class="brush-mode-btn" data-brush-mode="erase" title="擦除未去乾淨的殘留背景">
+                  <span>🧽 擦除</span>
+                </button>
+              </div>
+              <div class="brush-slider-group">
+                <label for="brushSizeInput">大小 <span id="brushSizeVal">28</span>px</label>
+                <input id="brushSizeInput" type="range" min="5" max="120" value="28" step="1" />
+              </div>
+              <div class="brush-slider-group">
+                <label for="brushSoftnessInput">柔邊 <span id="brushSoftnessVal">30</span>%</label>
+                <input id="brushSoftnessInput" type="range" min="0" max="100" value="30" step="5" />
+              </div>
+              <button type="button" id="resetBrushButton" class="brush-reset-btn" title="清除所有手動筆刷塗抹">
+                <span>重設筆刷</span>
+              </button>
+            </div>
+            <div id="brushCursor" class="brush-cursor" hidden></div>
             <div id="emptyState" class="empty-state">
               <div class="empty-orbit"><span></span></div>
               <strong>你的畫布準備好了</strong>
