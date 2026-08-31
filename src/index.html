@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'" />
+    <title>Photo Ratator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true"><span></span></div>
+        <div>
+          <p class="eyebrow">DESKTOP IMAGE LAB</p>
+          <h1>Photo Ratator</h1>
+        </div>
+        <button id="resetButton" class="ghost-button" type="button" disabled>重設角度</button>
+      </header>
+
+      <main class="workspace">
+        <aside class="control-panel">
+          <section class="step-section">
+            <div class="step-heading"><span>01</span><h2>拖入檔案 <small>PNG</small></h2></div>
+            <label id="dropZone" class="drop-zone" tabindex="0">
+              <input id="fileInput" type="file" accept="image/png,.png" />
+              <span class="upload-icon" aria-hidden="true">↗</span>
+              <strong>將 PNG 拖到這裡</strong>
+              <small>或點擊選擇檔案</small>
+            </label>
+            <div id="fileInfo" class="file-info" hidden>
+              <span class="file-badge">PNG</span>
+              <div><strong id="fileName"></strong><small id="fileMeta"></small></div>
+              <button id="replaceButton" type="button" aria-label="更換圖片">更換</button>
+            </div>
+          </section>
+
+          <section class="step-section angle-section">
+            <div class="step-heading"><span>02</span><h2>照片旋轉 <small>XY 平面</small></h2></div>
+            <p>像轉動相片一樣，沿平面旋轉。</p>
+            <div class="slider-row">
+              <input id="xySlider" type="range" min="-180" max="180" value="0" step="1" disabled />
+              <label><input id="xyNumber" type="number" min="-360" max="360" value="0" step="1" disabled /><span>°</span></label>
+            </div>
+            <div class="range-labels"><span>−180°</span><span>0°</span><span>180°</span></div>
+          </section>
+
+          <section class="step-section angle-section">
+            <div class="step-heading"><span>03</span><h2>左右翻動 <small>XZ 平面</small></h2></div>
+            <p>讓照片朝左或朝右翻動。</p>
+            <div class="slider-row">
+              <input id="xzSlider" type="range" min="-180" max="180" value="0" step="1" disabled />
+              <label><input id="xzNumber" type="number" min="-360" max="360" value="0" step="1" disabled /><span>°</span></label>
+            </div>
+            <div class="range-labels"><span>−180°</span><span>0°</span><span>180°</span></div>
+          </section>
+
+          <section class="step-section angle-section">
+            <div class="step-heading"><span>04</span><h2>上下翻動 <small>YZ 平面</small></h2></div>
+            <p>讓照片朝上或朝下翻動。</p>
+            <div class="slider-row">
+              <input id="yzSlider" type="range" min="-180" max="180" value="0" step="1" disabled />
+              <label><input id="yzNumber" type="number" min="-360" max="360" value="0" step="1" disabled /><span>°</span></label>
+            </div>
+            <div class="range-labels"><span>−180°</span><span>0°</span><span>180°</span></div>
+          </section>
+
+          <section class="step-section export-section">
+            <div class="step-heading"><span>06</span><h2>匯出</h2></div>
+            <button id="exportButton" class="export-button" type="button" disabled>
+              <span>匯出透明 PNG</span><span aria-hidden="true">↓</span>
+            </button>
+            <p id="exportHint">先加入一張 PNG 圖片</p>
+          </section>
+        </aside>
+
+        <section class="preview-panel">
+          <div class="preview-heading">
+            <div class="step-heading"><span>05</span><h2>預覽</h2></div>
+            <div id="angleReadout" class="angle-readout">照片&nbsp; 0° &nbsp;·&nbsp; 左右&nbsp; 0° &nbsp;·&nbsp; 上下&nbsp; 0°</div>
+          </div>
+          <div id="previewStage" class="preview-stage">
+            <div id="emptyState" class="empty-state">
+              <div class="empty-orbit"><span></span></div>
+              <strong>你的畫布準備好了</strong>
+              <p>拖入一張透明 PNG，開始旋轉。</p>
+            </div>
+            <canvas id="previewCanvas" aria-label="旋轉預覽"></canvas>
+          </div>
+          <div class="preview-footer">
+            <span><i class="alpha-dot"></i> 透明背景保留</span>
+            <span id="dimensions">— × — px</span>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="rotation.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
